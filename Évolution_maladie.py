@@ -1,9 +1,10 @@
 import random, math, matplotlib.pyplot as plt
 Taille_graphique = 100
-Temps_contagion = 15
-Puissance_maladie = 10
-facteur_distance = 2
-Densite_population = 2
+Temps_contagion = 7
+Puissance_maladie = 8
+Densite_population = 5
+facteur_distance = Puissance_maladie/Densite_population
+
 
 #Position d'un point
 class Position:
@@ -89,8 +90,8 @@ def multiplication_matrice_etats(matrice_prob, matrice_contagion, taille_populat
 
     for index in range(0, len(matrice_prob)): #Itérer dans la matrice représentant la probabilité de contagion selon la distance entre individus
         #Itérer dans la matrice représentant la possibilité de contagion selon l'état des individus par rapport à personne 1
-        
-        liste_personne_a_risque[index%taille_population]+=matrice_prob[index]*matrice_contagion[index] 
+        ligne = index // taille_population
+        liste_personne_a_risque[ligne]+= (matrice_prob[index]*matrice_contagion[index])
         #On additionne toutes les valeurs d'une ligne de matrice en sachant la taille de la population en même temps qu'on multiplie tous les index des deux matrices
     return liste_personne_a_risque
 
@@ -111,7 +112,7 @@ def extraire_points(population):
     return [liste_malade_x,liste_malade_y,liste_sain_x,liste_sain_y]
 
 def contagion_aleatoire(probabilite):
-    return random.randrange(0, 100) > probabilite
+    return random.random() > probabilite
 
 def main():
     #setup
@@ -121,21 +122,24 @@ def main():
     taille_population=len(population)
     matrice_prob=generer_probabilite(population) #constant puisque les individus sont immobiles
     liste_double=extraire_points(population)
-    # plt.plot(liste_double[0], liste_double[1], 'ro', color="green")
-    # plt.plot(liste_double[2], liste_double[3], 'ro', color="red")
-    # plt.axis((-Taille_graphique-1, Taille_graphique, -Taille_graphique-1, Taille_graphique))
-    # plt.show()
-    # plt.close()
+    plt.plot(liste_double[0], liste_double[1], 'ro', color="green")
+    plt.plot(liste_double[2], liste_double[3], 'ro', color="red")
+    plt.axis((-Taille_graphique-1, Taille_graphique, -Taille_graphique-1, Taille_graphique))
+    plt.show()
+    plt.close()
 
     #Récursion pour générer un graphique
     #La population est mise à jour: ceux qui peuvent tomber malade sont contaminés, ceux qui sont malades descendent d'un tick de temps, ceux qui ne sont plus malades se rétablissent.
-    update(population, matrice_prob, taille_population)
+    n=1
+    update(n,population, matrice_prob, taille_population)
 
-def update(population, matrice_prob, taille_population):
+def update(n,population, matrice_prob, taille_population):
     #Générer la matrice de contagion possible
     matrice_contagion=generer_contagion(population)
+    # print(matrice_contagion)
     #Trouver la liste de personne à risque de contagion selon les probabilités (distances) et la possibilité de contagion
     liste_personne_a_risque=multiplication_matrice_etats(matrice_prob, matrice_contagion, taille_population)
+    # print(liste_personne_a_risque)
     #Mettre à jour la liste des malades
     for index in range(0, taille_population):
         if liste_personne_a_risque[index]>=1:
@@ -153,7 +157,10 @@ def update(population, matrice_prob, taille_population):
     plt.axis((-Taille_graphique, Taille_graphique, -Taille_graphique, Taille_graphique))
     plt.show()
     plt.close()
+    if n>=100:
+        print("RecursionError: maximum recursion depth exceeded")
+        exit
     #Nouvelle récursion
-    update(population, matrice_prob, taille_population)
+    update(n, population, matrice_prob, taille_population)
 
 main()
